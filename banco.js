@@ -1,12 +1,6 @@
-// ==============================
-// 1. IMPORTS (si usás alguna librería como prompt-sync)
-// ==============================
 import promptSync from 'prompt-sync';
 const prompt = promptSync();
 
-// ==============================
-// 2. CLASES DE DOMINIO
-// ==============================
 class Cuenta {
   #saldo;
   constructor(titular, numeroCuenta, saldoInicial = 0) {
@@ -17,6 +11,11 @@ class Cuenta {
 
   depositar(monto) {
     if (monto <= 0) throw new Error("Monto inválido");
+    this.#saldo += monto;
+  }
+
+  // Método interno protegido para modificar saldo (+ o -)
+  _modificarSaldo(monto) {
     this.#saldo += monto;
   }
 
@@ -32,7 +31,7 @@ class Cuenta {
 class CajaDeAhorro extends Cuenta {
   extraer(monto) {
     if (monto > this.getSaldo()) throw new Error("Fondos insuficientes");
-    this.depositar(-monto);
+    this._modificarSaldo(-monto); // resta saldo
   }
 }
 
@@ -46,7 +45,7 @@ class CuentaCorriente extends Cuenta {
   extraer(monto) {
     if (monto > this.getSaldo() + this.#limiteDescubierto)
       throw new Error("Supera el límite de descubierto");
-    this.depositar(-monto);
+    this._modificarSaldo(-monto); // resta saldo
   }
 }
 
@@ -70,16 +69,14 @@ class Banco {
   }
 }
 
-// ==============================
-// 3. CREACIÓN DEL BANCO Y DATOS DE PRUEBA
-// ==============================
+// CREACIÓN DEL BANCO Y DATOS DE PRUEBA
+
 const banco = new Banco();
 banco.agregarCuenta(new CajaDeAhorro("Juan Pérez", "CA001", 1000));
 banco.agregarCuenta(new CuentaCorriente("Ana López", "CC001", 500, 300));
 
-// ==============================
-// 4. CLI - MENÚ
-// ==============================
+//MENU
+
 function mostrarMenu() {
   console.log("\n=== BANCO SIMPLE ===");
   console.log("1. Crear Cuenta");
@@ -98,17 +95,19 @@ do {
   try {
     switch (opcion) {
       case "1":
-        const titular = prompt("Nombre titular: ");
-        const tipo = prompt("Tipo (CA/CC): ");
-        const numero = prompt("Número de cuenta: ");
-        const saldoInicial = parseFloat(prompt("Saldo inicial: "));
-        if (tipo.toUpperCase() === "CA") {
-          banco.agregarCuenta(new CajaDeAhorro(titular, numero, saldoInicial));
-        } else {
-          const limite = parseFloat(prompt("Límite descubierto: "));
-          banco.agregarCuenta(new CuentaCorriente(titular, numero, saldoInicial, limite));
+        {
+          const titular = prompt("Nombre titular: ");
+          const tipo = prompt("Tipo (CA/CC): ");
+          const numero = prompt("Número de cuenta: ");
+          const saldoInicial = parseFloat(prompt("Saldo inicial: "));
+          if (tipo.toUpperCase() === "CA") {
+            banco.agregarCuenta(new CajaDeAhorro(titular, numero, saldoInicial));
+          } else {
+            const limite = parseFloat(prompt("Límite descubierto: "));
+            banco.agregarCuenta(new CuentaCorriente(titular, numero, saldoInicial, limite));
+          }
+          console.log("Cuenta creada con éxito.");
         }
-        console.log("Cuenta creada con éxito.");
         break;
 
       case "2":
